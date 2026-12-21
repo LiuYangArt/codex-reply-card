@@ -1,0 +1,13 @@
+{
+  "name": "reply-card",
+  "version": "1.0.0",
+  "description": "用交互卡片展示结果和可选下一步。",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Reply Card",
+    "shortDescription": "结构化摘要、单选、多选和快捷回复",
+    "category": "Productivity",
+    "capabilities": ["Interactive"],
+    "defaultPrompt": ["用回复卡片展示两条测试建议，供我点选。"]
+  }
+}

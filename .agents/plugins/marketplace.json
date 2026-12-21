@@ -1,0 +1,10 @@
+{
+  "name": "local-reply-card",
+  "interface": {"displayName": "Local Reply Card"},
+  "plugins": [{
+    "name": "reply-card",
+    "source": {"source": "local", "path": "./plugins/reply-card"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}
