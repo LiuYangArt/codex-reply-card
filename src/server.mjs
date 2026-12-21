@@ -6,9 +6,10 @@ import {
   ListResourcesRequestSchema, ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-const server = new Server({ name: 'reply-card', version: '1.0.0' },
+const server = new Server({ name: 'reply-card', version: '1.1.0' },
   { capabilities: { tools: {}, resources: {} } });
-const uri = 'ui://reply-card/codex-v1.html';
+const uri = 'ui://reply-card/codex-v1-1.html';
+const html = readFileSync(new URL('./card.html', import.meta.url), 'utf8');
 const resource = {
   uri, name: 'Reply Card', mimeType: 'text/html;profile=mcp-app',
   _meta: { ui: { prefersBorder: false }, 'openai/widgetPrefersBorder': false },
@@ -39,7 +40,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [tool] })
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [resource] }));
 server.setRequestHandler(ReadResourceRequestSchema, async ({ params }) => {
   if (params.uri !== uri) throw new Error('Unknown card');
-  return { contents: [{ ...resource, text: readFileSync(new URL('./card.html', import.meta.url), 'utf8') }] };
+  return { contents: [{ ...resource, text: html }] };
 });
 server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   if (params.name !== tool.name || !params.arguments?.title) throw new Error('Expected show_reply_card with title');

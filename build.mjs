@@ -20,6 +20,7 @@ await esbuild.build({
   bundle: true,
   format: 'esm',
   platform: 'node',
+  minify: true,
   nodePaths,
   target: 'node20',
   banner: {
@@ -40,7 +41,10 @@ const uiBuild = await esbuild.build({
   write: false,
 });
 
-const cssCode = fs.readFileSync(path.join(rootDir, 'src', 'ui', 'styles.css'), 'utf8');
+const cssCode = (await esbuild.transform(
+  fs.readFileSync(path.join(rootDir, 'src', 'ui', 'styles.css'), 'utf8'),
+  { loader: 'css', minify: true },
+)).code;
 const jsCode = uiBuild.outputFiles[0].text.replace(/<\/script>/gi, '<\\/script>');
 
 const html = `<!doctype html>

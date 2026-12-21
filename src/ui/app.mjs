@@ -1,10 +1,5 @@
-import {
-  App,
-  applyDocumentTheme,
-  applyHostStyleVariables,
-} from '@modelcontextprotocol/ext-apps';
+import { connect, request } from './host.mjs';
 
-const app = new App({ name: 'Reply Card', version: '1.1.0' }, {});
 const rootEl = document.getElementById('app');
 
 let card = null;
@@ -87,8 +82,14 @@ function flashStatus(msg) {
 
 function applyHostContext(ctx) {
   if (!ctx) return;
-  if (ctx.theme) applyDocumentTheme(ctx.theme);
-  if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+  const root = document.documentElement;
+  if (ctx.theme) {
+    root.dataset.theme = ctx.theme;
+    root.style.colorScheme = ctx.theme;
+  }
+  for (const [name, value] of Object.entries(ctx.styles?.variables ?? {})) {
+    if (name.startsWith('--')) root.style.setProperty(name, value);
+  }
 }
 
 function calloutIconSvg(tone) {
@@ -214,7 +215,7 @@ function buildCombinedMessage(extraActionIdx = -1) {
 async function dispatchText(text, mode = 'send') {
   if (mode === 'queue') {
     if (capabilities.updateModelContext) {
-      await app.updateModelContext({
+      await request('ui/update-model-context', {
         content: [{ type: 'text', text }],
       });
       return 'queued';
@@ -224,7 +225,7 @@ async function dispatchText(text, mode = 'send') {
   }
 
   if (capabilities.message) {
-    const result = await app.sendMessage({
+    const result = await request('ui/message', {
       role: 'user',
       content: [{ type: 'text', text }],
     });
@@ -651,10 +652,7 @@ function renderSourceView(c) {
 }
 
 function render(restoreFocusId = '') {
-  if (!card) {
-    rootEl.innerHTML = '<div class="rc-card rc-loading">Loading card…</div>';
-    return;
-  }
+  if (!card) return;
 
   const bodyHtml = showSource
     ? renderSourceView(card)
@@ -855,23 +853,8 @@ function showCard(input) {
   });
 }
 
-app.ontoolinput = ({ arguments: input }) => showCard(input);
-app.ontoolresult = result => showCard(result._meta?.card);
-
-app.onhostcontextchanged = (ctx) => {
-  applyHostContext(ctx);
-};
-
-render();
-
-app
-  .connect()
-  .then(() => {
-    capabilities = app.getHostCapabilities() || {};
-    applyHostContext(app.getHostContext());
-    if (cardInitialized) render();
-  })
-  .catch((err) => {
-    statusNote = `Host connect error: ${err?.message || err}`;
-    render();
-  });
+connect(rootEl, showCard, applyHostContext, hostCapabilities => {
+  capabilities = hostCapabilities;
+}).catch(error => {
+  if (!card) rootEl.textContent = `卡片连接失败：${error.message}`;
+});

@@ -1,6 +1,6 @@
 {
   "name": "reply-card",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "用交互卡片展示结果和可选下一步。",
   "mcpServers": "./.mcp.json",
   "interface": {
